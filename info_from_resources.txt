@@ -1,0 +1,133 @@
+Types of client-Server Architecture
+1->Two Tier A
+2->three Tier A
+3->N-Tier A
+
+struct pollfd {
+    int   fd;       // which fd to watch
+    short events;   // what you WANT to monitor
+    short revents;  // what ACTUALLY happened (filled by OS)
+};
+
+struct sockaddr {
+    unsigned short  sa_family;   // 2 bytes
+    char            sa_data[14]; // 14 bytes
+};                               // total = 16 bytes
+
+struct sockaddr_in {
+    short           sin_family;  // 2 bytes  <- same position
+    unsigned short  sin_port;    // 2 bytes
+    struct in_addr  sin_addr;    // 4 bytes
+    char            sin_zero[8]; // 8 bytes
+};
+
+sin_family ->  an  integer represnting  the  address  sa_family for ipv4;
+sin_port -> a 16 bit  integer represent  the port  number  this value value stored
+sin_addr  ->  a struct   that  conatin  the ipv4 adress    has a single member
+sin_zero  -> this  field  are  does  nothing  just to make  the size  od  the  struct same for  sockaddr that were  cast  too using  the  bind function
+
+
+notes:
+
+the poll  struct are used to  monitoring  the fd for  i/o
+
+if you bind your program to port 0 ,the OS will  automatically bind it  to  any available port wihtin
+the range of  Dynamic or private ports (49152 to 65535)
+
+
+To accept incoming connections we need to make the socket passive:
+
+active  socket -> represent the client side to  an  irc server;
+passive socket  -> represent  the server side  listening that  accept  incoming  connections
+from  irc client
+
+ative open Oprations -> 1 - Create a Socket 2 - Connect server 
+ative Open Operation -> 1 = Create a socket 2 - bind  ip to port 3 - Listen n connections 4 - Accept connections
+
+if  the  function  setsocketopt we had second  parametrer optname to set  the reuse
+"SO_REUSEADDR" which can be set on a socket.allow the immediate reuse of local addresses and ports
+this usefull  when a server needs to bind to  the same address  and  port without  waiting 
+for the default TIM_WAIT state to expire :
+in TCP if  the server stoped the port and the adress reserved for aduration called
+TIME_WAIT state
+
+the function  fcntl  function perform various control operation on file descriptor
+we  use  her for O_NONBLOCK flag
+
+NON_BLOCK means the operation read()  and  write() were return immediatly
+even  if  there  no  data availble to read or write
+
+listen function used on a socket to  make passive socket ,ready  to accept connections
+the  first parametre are for the fd  socket that we bind  and  the second  its for 
+maximum length of the queue of  pending connections.
+
+
+
+the  Poll() function to wait  for events on multiple file descriptor (fds)
+After  poll()  return the number  the fds number those has  an action ,
+of fills revents for each fd;
+fds[i].revents = 00000001  // POLLIN  happened
+fds[i].revents = 00000100  // POLLERR happened
+fds[i].revents = 00000000  // nothing happened
+
+the  poll  function  its  an  even-driver program same as network servers;
+
+
+Every client neeed a creeation  of the strut  sockaddr_in
+-> just  for  the fucntion accept that  used  the second  parametre for the  os  that
+were  filled  it  with  the client  IP and  port
+after  accept  function  we  can  read  who connnect
+
+when  we  are  talkig  baout the  client  port  its  rlated  of  how many port  that client connected too
+CLIENT                          SERVER
+IP: 192.168.1.5                IP: 192.168.1.1
+port: 52341          ------->  port: 4242
+
+Every tcp connections  need  4  things
+client IP   + client port  +  server IP  + server port
+192.168.1.5   52341           192.168.1.1   4242
+
+
+this  called  socket pair  OS  uses  all 4 to  identify each connection  uniquely
+
+OS picks any available port automatically — client has no control over it, usually between 1024 and 65535.
+
+
+
+serverfd   =  never changes, always listening    (the door)
+clientfd   =  new one per client, for talking    (the phone line)
+
+serverfd   ->  POLLIN = new client arrived       -> accept()
+clientfd   ->  POLLIN = client sent data         -> read()
+
+
+socklen  is a dedicated  type for socket address sizes for portability;
+in old sys used diferent types that caused portability problem code broke when
+moving between systems
+so  POSIX created socklen_t
+
+
+--------------------------------------->
+
+inet_aton  converts the internet host address from  ipv4  numbers-and-dots notation  into binary from
+in  the  network byte order 
+
+the  function  recv  act  like  read function but  more operation and more control
+has the third parametre  that work as a flag
+
+cpprecv(fd, buffer, size, 0);              // normal read
+recv(fd, buffer, size, MSG_PEEK);       // read without consuming data
+recv(fd, buffer, size, MSG_WAITALL);    // wait until buffer is full
+recv(fd, buffer, size, MSG_DONTWAIT);   // non blocking
+
+When a stream socket peer has performed an orderly shutdown, the return
+value will be 0 (the traditional "end-of-file" return).
+-------------------------------------------------
+
+return -1 with function call bind(), cuased by the post number should be biger than 1023
+cause those port  are reserved for root so as auser we can't use those ports;
+
+
+
+we should  always send the  msg  with  -C -> nc -C localhost port
+cause the IRC follow the RFC 1459 standard the official protocol specification wri  in 1993
