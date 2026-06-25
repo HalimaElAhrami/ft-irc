@@ -18,7 +18,7 @@ void  Server::clearclients(int fd)
     }
     for(size_t i = 0;i <  clients.size();i++)
     {
-        if(clients[i].Get_fd() == fd)
+        if(clients[i].get_fd() == fd)
         {
             clients.erase(clients.begin() + i);
             break;
@@ -37,8 +37,8 @@ void  Server::CloseFds()
 {
     for(size_t  i = 0;i < clients.size();i++)
     {
-        std::cout  << RED << "Client :"<< clients[i].Get_fd() << "Disconnected" << RESET << "\n";
-        close(clients[i].Get_fd());
+        std::cout  << RED << "Client :"<< clients[i].get_fd() << "Disconnected" << RESET << "\n";
+        close(clients[i].get_fd());
     }
     if(ServersocketFD != -1)
     {
@@ -82,9 +82,8 @@ void  Server::Serversocket()
 
 void  Server::Serverinit()
 {
-    this->Port  =  5555;
     Serversocket();
-    std::cout  << GREEN << "The Server Waiting to accept connection port [5555] ["<< ServersocketFD << "]" << RESET << std::endl;
+    std::cout  << GREEN << "The Server Waiting to accept connection port {" << Port << "} ["<< ServersocketFD << "]" << RESET << std::endl;
 
     while(Server::Signal == false)
     {
@@ -149,7 +148,7 @@ void  Server::receivenewdata(int fd_socket)
         return;
     }
     data[len_bits] = '\0';
-    std::cout  <<  "Msg[" << fd_socket << "] : " << data << std::endl;
+    // pars_command(_fd,data);
 }
 
 
@@ -175,6 +174,11 @@ int  Server::check_args(char  **args)
     return 0;
 }
 
+void  Server::check_registred(const Client &)
+{
+
+}
+
 int  main(int ac,char **av)
 {
     Server  server;
@@ -196,7 +200,7 @@ int  main(int ac,char **av)
         "*         Welcome to IRC server              *\n"
         "**********************************************\n"
         "* Name_Server  : ELITE SERVER                *\n"
-        "* Port    : 5555                             *\n"
+        "* Port    : choose from that range (1024 - max)\n"
         "* Version : Unknown                          *\n"
         "* Status  : online                           *\n"
         "* >Use [nc] client to connect to the server  *\n"

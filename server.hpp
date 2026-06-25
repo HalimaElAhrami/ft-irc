@@ -24,38 +24,53 @@
 class  Client
 {
     private:
-        int  Fd;
-        std::string  ADDR_id;
+        int          _fd;
+        std::string  _nickname;
+        std::string  _username;
+        std::string  _lastname;
+        std::string  _ipaddr;
+        std::string  _buffer;
+        bool         _authenticated;
+        bool         _nick_send;
+        bool         _user_send;
+        bool         _able;
+
+        bool         _invited;
     public:
-        Client(){}
-        int  Get_fd()
-        {
-            return Fd;
-        }
-        std::string  get_addr()
-        {
-            return  ADDR_id;
-        }
-        void  set_fd(int FD)    
-        {
-            Fd = FD;
-        }
-        void  set_adress(std::string ADDR)
-        {
-            ADDR_id = ADDR;
-        }
+        Client();
+        Client(const Client &);
+        Client &operator=(const  Client &);
+        ~Client();
+
+        void set_fd(int);
+        void set_adress(std::string);
+        void set_nick(std::string);
+        void set_lastname(std::string);
+        void set_username(std::string);
+        void set_buffer(std::string);
+        
+        int         get_fd();
+        std::string get_nickname();
+        std::string get_lastname();
+        std::string get_adress();
+        std::string get_buffer();
+        bool        get_authen();
+        bool        get_bool_nick();
+        bool        get_bool_user();
+        bool        get_bool_able();
+        bool        get_bool_invited();
 };
 
 
 class  Server  
 {
     private:
-        int  Port;
-        int  ServersocketFD;
-        std::string Password;
-        static  bool Signal;
-        std::vector<Client> clients;
-        std::vector<struct pollfd> fds;
+        int                         Port;
+        int                         ServersocketFD;
+        std::string                 Password;
+        static  bool                Signal;
+        std::vector<Client>         clients;
+        std::vector<struct pollfd>  fds;
     public:
         Server();
         int   check_args(char  **);
@@ -66,4 +81,6 @@ class  Server
         static void  SignalHandle(int);
         void  CloseFds();
         void  clearclients(int);
+        void  check_registred(const Client &);
+        
 };
