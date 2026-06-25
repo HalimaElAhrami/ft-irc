@@ -128,7 +128,7 @@ void  Server::join_newclient()
     clients.push_back(newcli);
     fds.push_back(newpoll);
 
-    std::cout  << "Client {" << fd_socket << "} : Connected To The Server " <<  std::endl; 
+    std::cout  << "Client {" << fd_socket << "} : Connected To The Socket Only Waiting for [pass - user -nick] " <<  std::endl; 
 }
 
 
@@ -148,6 +148,7 @@ void  Server::receivenewdata(int fd_socket)
         return;
     }
     data[len_bits] = '\0';
+    /*the receiving data should be parsed and forwaeded to specific funciton commands*/
     // pars_command(_fd,data);
 }
 
