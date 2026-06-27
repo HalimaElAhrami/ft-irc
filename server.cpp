@@ -114,11 +114,11 @@ void  Server::join_newclient()
     if(fd_socket == -1)
     {
         if(errno != EAGAIN && errno !=  EWOULDBLOCK)
-            throw  std::runtime_error("error_to_accept");
+            throw  std::runtime_error("Error_to_accept");
     }
     int  flag_ =  fcntl(fd_socket,F_GETFL,0);
     if(flag_ == -1 || fcntl(fd_socket,F_SETFL,flag_ | O_NONBLOCK) == -1)
-        throw  std::runtime_error("error to set the Flags");
+        throw  std::runtime_error("Error to set the Flags");
     newpoll.fd =  fd_socket;
     newpoll.events = POLLIN;
     newpoll.revents =  0;
@@ -128,9 +128,77 @@ void  Server::join_newclient()
     clients.push_back(newcli);
     fds.push_back(newpoll);
 
-    std::cout  << "Client {" << fd_socket << "} : Connected To The Socket Only Waiting for [pass - user -nick] " <<  std::endl; 
+    std::cout  << "Client {" << fd_socket << "} : Connected To The Socket Only Waiting for [pass - user -nick] " <<  std::endl;
+
 }
 
+std::vector<std::string> splitArgs(const std::string& line)
+{
+    std::vector<std::string> args;
+    std::istringstream ss(line);
+    std::string token;
+
+    while (ss >> token)
+    {
+        if (token[0] == ':')
+        {
+            std::string rest;
+            std::getline(ss, rest);
+            args.push_back(token.substr(1) + rest);
+            break;
+        }
+        args.push_back(token);
+    }
+    return args;
+}
+void pars_commands(Client  cli,std::string  data,std::string Password)
+{
+    std::string  command;
+    std::string  arg("");
+
+    data.erase(data.find("\r\n"));
+    std::vector<std::string> args =  splitArgs(data);
+    command =  args[0];
+    if(cli.get_authen() ==  false && command != "PASS" && command != "NICK"  && command != "USER")
+        send(cli.get_fd(),"You need to be authentificated first send the correct password\n",64,0);
+    else if(command  == "PASS")
+    {
+        if(args.size() != 3)
+            throw std::runtime_error("Nick comes with 4 args");
+        if(args[1] != Password)
+            throw std::runtime_error("Password not Correct");
+        cli.set_bool_authen(true);
+    }
+    else if(command == "USER" && cli.get_authen() == true)
+    {
+        if(args.size() != 5)
+            throw std::runtime_error("Nick comes with 4 args");
+        cli.set_username(args[1]);
+        cli.set_username(args[4]);
+        cli.set_bool_username(true);
+    }
+    else if(command == "NICK" && cli.get_authen() ==  true)
+    {
+        if(args.size() != 3)
+            throw  std::runtime_error("NIck : Invalid Number Of Args");
+        cli.set_nickname(args[1]);
+        cli.set_bool_nick(true);
+    }
+    if(cli.get_authen() == true && cli.get_bool_nick() ==  true &&  cli.get_bool_user() ==  true)
+        cli.set_bool_able(true);
+    else
+        send(cli.get_fd(),"Get Authenticated First",24,0);
+}
+
+Client *find_client(std::vector<Client> &customers,int _fd)
+{
+    for(size_t i = 0;i < customers.size();i++)
+    {
+        if(customers[i].get_fd() == _fd)
+            return &customers[i];
+    }
+    return NULL;
+}
 
 void  Server::receivenewdata(int fd_socket)
 {
@@ -148,10 +216,12 @@ void  Server::receivenewdata(int fd_socket)
         return;
     }
     data[len_bits] = '\0';
-    /*the receiving data should be parsed and forwaeded to specific funciton commands*/
-    // pars_command(_fd,data);
+    Client  *client = find_client(clients,fd_socket);
+    if(!client)
+        throw std::runtime_error("Unable To Find The Client ][");
+    pars_commands(*client,data,Password);
 }
-
+ 
 
 void  required_args()
 {

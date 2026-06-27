@@ -13,6 +13,7 @@
 #include <arpa/inet.h> 
 #include  <string.h>
 #include  <stdlib.h>
+#include  <sstream>
 
 /* define_colors */
 #define RED     "\033[31m"
@@ -44,10 +45,12 @@ class  Client
 
         void set_fd(int);
         void set_adress(std::string);
-        void set_nick(std::string);
+        void set_nickname(std::string);
         void set_lastname(std::string);
         void set_username(std::string);
         void set_buffer(std::string);
+        void set_bool_able(bool);
+       
         
         int         get_fd();
         std::string get_nickname();
@@ -59,6 +62,9 @@ class  Client
         bool        get_bool_user();
         bool        get_bool_able();
         bool        get_bool_invited();
+        void        set_bool_nick(bool);
+        void        set_bool_authen(bool);
+        void        set_bool_username(bool);
 };
 
 
@@ -82,5 +88,7 @@ class  Server
         void  CloseFds();
         void  clearclients(int);
         void  check_registred(const Client &);
+
         
 };
+bool  check_authen(Client &cli,std::string command,std::string arg,std::string Password);

@@ -28,18 +28,18 @@ Client &Client::operator=(const  Client &object)
     return  *this;
 }
 
-Client::~Client()
-{
-    std::cout << "The Client Destractor Called\n";
-}
-
  void   Client::set_fd(int f){_fd = f;}
  void   Client::set_adress(std::string adress) {_ipaddr = adress;}
- void   Client::set_nick(std::string nick) { _nickname = nick;}
+ void   Client::set_nickname(std::string nick) { _nickname = nick;}
  void   Client::set_lastname(std::string lastname){ _lastname = lastname;}
  void   Client::set_username(std::string username){ _username = username;}
  void   Client::set_buffer(std::string buffer){_buffer =  buffer;}
-        
+ void   Client::set_bool_username(bool tf){_user_send = tf;}
+ void   Client::set_bool_able(bool tf){_able = tf;}
+
+
+ void              Client::set_bool_authen(bool tf){_authenticated = tf;}
+ void              Client::set_bool_nick(bool tf){_nick_send = tf;}      
  int               Client::get_fd(){ return _fd;}
  std::string       Client::get_nickname(){return _nickname;}
  std::string       Client::get_lastname(){return  _lastname;}
@@ -50,3 +50,9 @@ Client::~Client()
  bool              Client::get_bool_user(){return  _user_send;}
  bool              Client::get_bool_able(){return  _able;}
  bool              Client::get_bool_invited(){return _able;}
+
+
+Client::~Client()
+{
+    std::cout << "The Client Destractor Called\n";
+}
