@@ -151,43 +151,137 @@ std::vector<std::string> splitArgs(const std::string& line)
     }
     return args;
 }
-void pars_commands(Client  cli,std::string  data,std::string Password)
+
+std::string  &to_up(std::string &str)
+{
+    for(size_t i = 0;i <  str.size(); i++)
+    {
+        if(std::islower(str[i]))
+           str[i]  = std::toupper(str[i]);
+    }
+    return str;
+}
+
+bool  already_in_used(Client  &cli)
+{
+    std::vector<std::string>  twice = cli.get_shared_nick();
+    for(size_t i = 0;i < twice.size();i++)
+    {
+        if(cli.get_nickname() == twice[i])
+            return true;
+    }
+    return false;
+}
+
+bool is_a_valid(const std::string& cmd)
+{
+    return (cmd == "PASS"    ||
+            cmd == "NICK"    ||
+            cmd == "USER"    ||
+            cmd == "JOIN"    ||
+            cmd == "PART"    ||
+            cmd == "TOPIC"   ||
+            cmd == "NAMES"   ||
+            cmd == "LIST"    ||
+            cmd == "INVITE"  ||
+            cmd == "KICK"    ||
+            cmd == "PRIVMSG" ||
+            cmd == "NOTICE"  ||
+            cmd == "PING"    ||
+            cmd == "PONG"    ||
+            cmd == "QUIT"    ||
+            cmd == "MODE");
+}
+
+void  handle_channels_commands(Client &client,std::vector<std::string> args)
+{
+    std::string  cmd =   args[0];
+    if(is_a_valid(cmd))
+        send(client.get_fd(),ERR_UNKNOWNCOMMAND,UNKNOWNCOMMAND_LEN,0);
+    if      (cmd == "PASS")    handlePass(client, args);
+    else if (cmd == "NICK")    handleNick(client, args);
+    else if (cmd == "USER")    handleUser(client, args);
+    else if (cmd == "JOIN")    handleJoin(client, args);
+    else if (cmd == "PART")    handlePart(client, args);
+    else if (cmd == "TOPIC")   handleTopic(client, args);
+    else if (cmd == "NAMES")   handleNames(client, args);
+    else if (cmd == "LIST")    handleList(client, args);
+    else if (cmd == "INVITE")  handleInvite(client, args);
+    else if (cmd == "KICK")    handleKick(client, args);
+    else if (cmd == "PRIVMSG") handlePrivmsg(client, args);
+    else if (cmd == "NOTICE")  handleNotice(client, args);
+    else if (cmd == "QUIT")    handleQuit(client, args);
+    else if (cmd == "MODE")    handleMode(client, args);
+}
+
+void check_authen_commands(Client  &cli,std::string  data,std::string Password)
 {
     std::string  command;
     std::string  arg("");
-
-    data.erase(data.find("\r\n"));
-    std::vector<std::string> args =  splitArgs(data);
-    command =  args[0];
-    if(cli.get_authen() ==  false && command != "PASS" && command != "NICK"  && command != "USER")
-        send(cli.get_fd(),"You need to be authentificated first send the correct password\n",64,0);
-    else if(command  == "PASS")
+    unsigned  long long  n_pos =  data.find("\r\n");
+    if(n_pos == std::string::npos)
     {
-        if(args.size() != 3)
-            throw std::runtime_error("Nick comes with 4 args");
-        if(args[1] != Password)
-            throw std::runtime_error("Password not Correct");
-        cli.set_bool_authen(true);
+        cli.set_buffer(data);
+        return;
+    }
+    if(data.size() ==  2)
+        return;
+    cli.set_buffer(data);
+    data.erase(n_pos,2);
+    std::vector<std::string> args =  splitArgs(cli.get_buffer());
+    command =  to_up(args[0]);
+    if(command == "PING")
+    {
+        std::string pong = "PONG :" + args[1] + "\r\n";
+        send(cli.get_fd(), pong.c_str(), pong.size(), 0);
+    }
+    else if(cli.get_bool_able() ==  true)
+        handle_channels_commands(cli,args);
+    else if(cli.get_authen() ==  false && command != "PASS" && command != "NICK"  && command != "USER")
+        send(cli.get_fd(),ERR_UNKNOWNCOMMAND,UNKNOWNCOMMAND_LEN,0);
+    else if(command == "PASS")
+    {
+        if(cli.get_authen() == true)
+            send(cli.get_fd(),V_PASS,V_PASS_LEN,0);
+        else if(args.size() != 2)
+            send(cli.get_fd(),ERR_NEEDMOREPARAMS,NEEDMOREPARAMS_LEN,0);
+        else if(args[1] != Password)
+            send(cli.get_fd(),ERR_PASSWDMISMATCH,PASSWDMISMATCH_LEN,0);
+        else
+            cli.set_bool_authen(true);
     }
     else if(command == "USER" && cli.get_authen() == true)
     {
-        if(args.size() != 5)
-            throw std::runtime_error("Nick comes with 4 args");
-        cli.set_username(args[1]);
-        cli.set_username(args[4]);
-        cli.set_bool_username(true);
+        if(cli.get_bool_user() ==  true)
+            send(cli.get_fd(),V_USER,V_USER_LEN,0);
+        else if(args.size() != 5)
+            send(cli.get_fd(),ERR_NEEDMOREPARAMS,NEEDMOREPARAMS_LEN,0);
+        else{
+            cli.set_username(args[1]);
+            cli.set_realname(args[4]);
+            cli.set_bool_username(true);
+        }
     }
     else if(command == "NICK" && cli.get_authen() ==  true)
     {
-        if(args.size() != 3)
-            throw  std::runtime_error("NIck : Invalid Number Of Args");
+        if(cli.get_bool_nick() == true)
+            send(cli.get_fd(),V_NICK,V_NICK_LEN,0);
+        else if(args.size() != 2)
+            send(cli.get_fd(),ERR_NEEDMOREPARAMS,NEEDMOREPARAMS_LEN,0);
+        else if(already_in_used(cli))
+        {
+            send(cli.get_fd(),ERR_NICKNAMEINUSE,NICKNAMEINUSE_LEN,0);
+            return;
+        }
+        else{
         cli.set_nickname(args[1]);
+        cli.add_nick(args[1]);
         cli.set_bool_nick(true);
+        }
     }
-    if(cli.get_authen() == true && cli.get_bool_nick() ==  true &&  cli.get_bool_user() ==  true)
-        cli.set_bool_able(true);
     else
-        send(cli.get_fd(),"Get Authenticated First",24,0);
+        send(cli.get_fd(),ERR_NOTREGISTERED,NOTREGISTERED_LEN,0);
+    cli.clear_buffer();
 }
 
 Client *find_client(std::vector<Client> &customers,int _fd)
@@ -206,7 +300,7 @@ void  Server::receivenewdata(int fd_socket)
     memset(data,0,sizeof(data));
 
     ssize_t  len_bits = recv(fd_socket,data,sizeof(data),0);
-    if(len_bits <=0)
+    if(len_bits <= 0)
     {
         if(len_bits < 0)
             throw  std::runtime_error("error happened during the receive");
@@ -219,7 +313,7 @@ void  Server::receivenewdata(int fd_socket)
     Client  *client = find_client(clients,fd_socket);
     if(!client)
         throw std::runtime_error("Unable To Find The Client ][");
-    pars_commands(*client,data,Password);
+    check_authen_commands(*client,data,Password);
 }
  
 
@@ -281,6 +375,7 @@ int  main(int ac,char **av)
     {
         signal(SIGINT,Server::SignalHandle);
         signal(SIGQUIT,Server::SignalHandle);
+        signal(SIGPIPE, SIG_IGN);
         server.Serverinit();
     }
     catch(const std::exception& e)
@@ -288,5 +383,5 @@ int  main(int ac,char **av)
         server.CloseFds();
         std::cerr << e.what() << '\n';
     }
-    std::cout << RED << "----------THE SERVER DISSCONNECTED ---------" << RESET <<  "\n";
+    std::cout << RED << "----------THE SERVER DISCONNECTED ---------" << RESET <<  "\n";
 }

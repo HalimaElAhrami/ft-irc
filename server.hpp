@@ -14,6 +14,7 @@
 #include  <string.h>
 #include  <stdlib.h>
 #include  <sstream>
+#include  "Numeric_replies.hpp"
 
 /* define_colors */
 #define RED     "\033[31m"
@@ -28,7 +29,7 @@ class  Client
         int          _fd;
         std::string  _nickname;
         std::string  _username;
-        std::string  _lastname;
+        std::string  _realname;
         std::string  _ipaddr;
         std::string  _buffer;
         bool         _authenticated;
@@ -37,6 +38,7 @@ class  Client
         bool         _able;
 
         bool         _invited;
+        static       std::vector<std::string>  shared_nick;
     public:
         Client();
         Client(const Client &);
@@ -46,7 +48,7 @@ class  Client
         void set_fd(int);
         void set_adress(std::string);
         void set_nickname(std::string);
-        void set_lastname(std::string);
+        void set_realname(std::string);
         void set_username(std::string);
         void set_buffer(std::string);
         void set_bool_able(bool);
@@ -54,7 +56,7 @@ class  Client
         
         int         get_fd();
         std::string get_nickname();
-        std::string get_lastname();
+        std::string get_realname();
         std::string get_adress();
         std::string get_buffer();
         bool        get_authen();
@@ -65,6 +67,20 @@ class  Client
         void        set_bool_nick(bool);
         void        set_bool_authen(bool);
         void        set_bool_username(bool);
+
+        void        add_nick(std::string &nick)
+        {
+            shared_nick.push_back(nick);
+        }
+        std::vector<std::string> &get_shared_nick()
+        {
+            return shared_nick;
+        }
+        void  clear_buffer()
+        {
+            _buffer.clear();
+            _buffer = "";
+        }
 };
 
 
@@ -91,4 +107,3 @@ class  Server
 
         
 };
-bool  check_authen(Client &cli,std::string command,std::string arg,std::string Password);

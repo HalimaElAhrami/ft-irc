@@ -1,11 +1,13 @@
 #include "server.hpp"
 
+std::vector<std::string> Client::shared_nick;
 
-Client::Client() : _nickname("Santos") , _username("mouaad") , _lastname("ouhida") , _ipaddr(""), _authenticated(false) ,_nick_send(false) , _user_send(false) , _able(false) ,_invited(false)
+
+Client::Client() : _nickname("Santos") , _username("mouaad") , _realname("ouhida") , _ipaddr(""), _authenticated(false) ,_nick_send(false) , _user_send(false) , _able(false) ,_invited(false)
 {
 
 }
-Client::Client(const Client &ob) : _nickname(ob._nickname) , _username(ob._username) , _lastname(ob._lastname) , _ipaddr(ob._lastname), _authenticated(ob._authenticated) ,_nick_send(ob._nick_send) , _user_send(ob._user_send) , _able(ob._able), _invited(ob._invited)
+Client::Client(const Client &ob) :   _fd(ob._fd),_nickname(ob._nickname) , _username(ob._username) , _realname(ob._realname) , _ipaddr(ob._realname), _authenticated(ob._authenticated) ,_nick_send(ob._nick_send) , _user_send(ob._user_send) , _able(ob._able), _invited(ob._invited)
 {
 
 }
@@ -13,10 +15,10 @@ Client &Client::operator=(const  Client &object)
 {
     if(this != &object)
     {
-
+        _fd            =    object._fd;
         _nickname      =    object._nickname;
         _username      =    object._username;
-        _lastname      =    object._lastname;
+        _realname      =    object._realname;
         _ipaddr        =    object._ipaddr;
         _buffer        =    object._buffer;
         _authenticated =    object._authenticated;
@@ -31,9 +33,9 @@ Client &Client::operator=(const  Client &object)
  void   Client::set_fd(int f){_fd = f;}
  void   Client::set_adress(std::string adress) {_ipaddr = adress;}
  void   Client::set_nickname(std::string nick) { _nickname = nick;}
- void   Client::set_lastname(std::string lastname){ _lastname = lastname;}
+ void   Client::set_realname(std::string lastname){ _realname = lastname;}
  void   Client::set_username(std::string username){ _username = username;}
- void   Client::set_buffer(std::string buffer){_buffer =  buffer;}
+ void   Client::set_buffer(std::string buffer){_buffer = _buffer + " " + buffer;}
  void   Client::set_bool_username(bool tf){_user_send = tf;}
  void   Client::set_bool_able(bool tf){_able = tf;}
 
@@ -42,7 +44,7 @@ Client &Client::operator=(const  Client &object)
  void              Client::set_bool_nick(bool tf){_nick_send = tf;}      
  int               Client::get_fd(){ return _fd;}
  std::string       Client::get_nickname(){return _nickname;}
- std::string       Client::get_lastname(){return  _lastname;}
+ std::string       Client::get_realname(){return  _realname;}
  std::string       Client::get_adress(){return  _ipaddr;}
  std::string       Client::get_buffer(){return  _buffer;}
  bool              Client::get_authen(){return _authenticated;}
