@@ -1,3 +1,6 @@
+#ifndef SERVER_HPP
+#define SERVER_HPP
+
 #include  <iostream>
 #include  <vector>
 #include  <string>
@@ -16,6 +19,16 @@
 #include  <sstream>
 #include  "Numeric_replies.hpp"
 
+#include "channel.hpp"
+#include <cerrno>
+#include <fcntl.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+
+#include "client.hpp"
+
 /* define_colors */
 #define RED     "\033[31m"
 #define GREEN   "\033[32m"
@@ -23,65 +36,8 @@
 #define BLUE    "\033[34m"
 #define RESET   "\033[0m"
 
-class  Client
-{
-    private:
-        int          _fd;
-        std::string  _nickname;
-        std::string  _username;
-        std::string  _realname;
-        std::string  _ipaddr;
-        std::string  _buffer;
-        bool         _authenticated;
-        bool         _nick_send;
-        bool         _user_send;
-        bool         _able;
-
-        bool         _invited;
-        static       std::vector<std::string>  shared_nick;
-    public:
-        Client();
-        Client(const Client &);
-        Client &operator=(const  Client &);
-        ~Client();
-
-        void set_fd(int);
-        void set_adress(std::string);
-        void set_nickname(std::string);
-        void set_realname(std::string);
-        void set_username(std::string);
-        void set_buffer(std::string);
-        void set_bool_able(bool);
-       
-        
-        int         get_fd();
-        std::string get_nickname();
-        std::string get_realname();
-        std::string get_adress();
-        std::string get_buffer();
-        bool        get_authen();
-        bool        get_bool_nick();
-        bool        get_bool_user();
-        bool        get_bool_able();
-        bool        get_bool_invited();
-        void        set_bool_nick(bool);
-        void        set_bool_authen(bool);
-        void        set_bool_username(bool);
-
-        void        add_nick(std::string &nick)
-        {
-            shared_nick.push_back(nick);
-        }
-        std::vector<std::string> &get_shared_nick()
-        {
-            return shared_nick;
-        }
-        void  clear_buffer()
-        {
-            _buffer.clear();
-            _buffer = "";
-        }
-};
+class Channel;
+class  Client;
 
 
 class  Server  
@@ -91,8 +47,12 @@ class  Server
         int                         ServersocketFD;
         std::string                 Password;
         static  bool                Signal;
-        std::vector<Client>         clients;
+        std::vector<Client*>        clients;
         std::vector<struct pollfd>  fds;
+        //halima
+        std::map<std::string, Channel> _channels;
+        typedef void (Server::*CommandHandler)(Client&, const std::vector<std::string>&);
+        std::map<std::string, CommandHandler> _commands;
     public:
         Server();
         int   check_args(char  **);
@@ -105,5 +65,24 @@ class  Server
         void  clearclients(int);
         void  check_registred(const Client &);
 
-        
+        void  required_args();
+        void check_authen_commands(Client &cli, std::string data, std::string Password);
+        void process_command(Client &cli, std::vector<std::string> args, std::string Password); 
+        void  handle_channels_commands(Client &client, std::vector<std::string> args);
+        // halima
+        // void initCommands(); 
+        // void dispatchCommand(Client& client, const std::string& commandName, const std::vector<std::string>& args);
+        void handleJoin(Client &client, std::vector<std::string> args);
+        void handlePart(Client &client, std::vector<std::string> args);
+        void handleTopic(Client &client, std::vector<std::string> args);
+        void handleInvite(Client &client, std::vector<std::string> args);
+        void handleKick(Client &client, std::vector<std::string> args);
+        void handleMode(Client &client, std::vector<std::string> args);
+        void handlePrivmsg(Client &client, std::vector<std::string> args);
+        void handleQuit(Client &client, std::vector<std::string> args);
+        Client* findClientByNick(std::string nick);
+        void handleNames(Client &client, std::vector<std::string> args);
+
 };
+
+#endif

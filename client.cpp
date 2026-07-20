@@ -1,13 +1,15 @@
-#include "server.hpp"
+#include "client.hpp"
 
 std::vector<std::string> Client::shared_nick;
 
 
-Client::Client() : _nickname("Santos") , _username("mouaad") , _realname("ouhida") , _ipaddr(""), _authenticated(false) ,_nick_send(false) , _user_send(false) , _able(false) ,_invited(false)
+Client::Client() : _to_disconnect(false), _nickname("Santos") , _username("mouaad") , _realname("ouhida") , _ipaddr(""), _authenticated(false) ,_nick_send(false) , _user_send(false) , _able(false) ,_invited(false)
 {
 
 }
-Client::Client(const Client &ob) :   _fd(ob._fd),_nickname(ob._nickname) , _username(ob._username) , _realname(ob._realname) , _ipaddr(ob._realname), _authenticated(ob._authenticated) ,_nick_send(ob._nick_send) , _user_send(ob._user_send) , _able(ob._able), _invited(ob._invited)
+Client::Client(int fd) : _to_disconnect(false), _fd(fd), _nickname("Santos"), _username("mouaad"), _realname("ouhida"), _ipaddr(""), _authenticated(false), _nick_send(false), _user_send(false), _able(false), _invited(false) {
+}
+Client::Client(const Client &ob) :    _to_disconnect(false), _fd(ob._fd), _nickname(ob._nickname) , _username(ob._username) , _realname(ob._realname) , _ipaddr(ob._realname), _authenticated(ob._authenticated) ,_nick_send(ob._nick_send) , _user_send(ob._user_send) , _able(ob._able), _invited(ob._invited)
 {
 
 }
@@ -35,9 +37,9 @@ Client &Client::operator=(const  Client &object)
  void   Client::set_nickname(std::string nick) { _nickname = nick;}
  void   Client::set_realname(std::string lastname){ _realname = lastname;}
  void   Client::set_username(std::string username){ _username = username;}
- void   Client::set_buffer(std::string buffer){_buffer = _buffer + " " + buffer;}
- void   Client::set_bool_username(bool tf){_user_send = tf;}
- void   Client::set_bool_able(bool tf){_able = tf;}
+void    Client::set_buffer(std::string buffer){ _buffer += buffer; }
+void    Client::set_bool_username(bool tf){_user_send = tf;}
+void    Client::set_bool_able(bool tf){_able = tf;}
 
 
  void              Client::set_bool_authen(bool tf){_authenticated = tf;}
@@ -46,7 +48,7 @@ Client &Client::operator=(const  Client &object)
  std::string       Client::get_nickname(){return _nickname;}
  std::string       Client::get_realname(){return  _realname;}
  std::string       Client::get_adress(){return  _ipaddr;}
- std::string       Client::get_buffer(){return  _buffer;}
+ std::string&       Client::get_buffer(){return  _buffer;}
  bool              Client::get_authen(){return _authenticated;}
  bool              Client::get_bool_nick(){return  _nick_send;}
  bool              Client::get_bool_user(){return  _user_send;}
@@ -57,4 +59,11 @@ Client &Client::operator=(const  Client &object)
 Client::~Client()
 {
     std::cout << "The Client Destractor Called\n";
+}
+void Client::set_to_disconnect(bool status) {
+    _to_disconnect = status;
+}
+
+bool Client::get_to_disconnect() const {
+    return _to_disconnect;
 }

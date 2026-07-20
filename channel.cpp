@@ -1,4 +1,4 @@
-#include "channel.h"
+#include "channel.hpp"
 //orthodox canonical form
 Channel::Channel()
 {
@@ -118,15 +118,13 @@ void Channel::removeClient(int clientFd)
 {
 	_clients.erase(clientFd); 
 }
-void Channel::broadcastMessage(const std::string& message, int excludeFd)
-{
-	std::map<int, Client*>::iterator it;
 
-	for (it = _clients.begin(); it != _clients.end(); ++it)
-	{
-		if (it->first != excludeFd)
-			send(it->first, message.c_str(), message.length(), 0);
-	}
+void Channel::broadcastMessage(const std::string& message, int excludeFd) {
+    for (std::map<int, Client*>::iterator it = _clients.begin(); it != _clients.end(); ++it) {
+        if (it->first != excludeFd) {
+            send(it->first, message.c_str(), message.length(), 0);
+        }
+    }
 }
 //check 
 
@@ -134,9 +132,10 @@ bool Channel::checkPassword(const std::string& key) const
 {
 	return _password == key;
 }
-bool Channel::isFull() const
-{
-	return _clients.size() >= _userLimit;
+bool Channel::isFull() const {
+    if (_userLimit == 0) 
+		return false;
+    return _clients.size() >= _userLimit;
 }
 bool Channel::hasClient(int clientFd) const
 {
@@ -204,4 +203,15 @@ void Channel::removeInvite(const std::string& nickname)
 			break;
 		}
 	}
+}
+std::string Channel::getNamesList() const {
+    std::string names = "";
+    
+    for (std::map<int, Client*>::const_iterator it = _clients.begin(); it != _clients.end(); ++it) {
+        names += it->second->get_nickname();
+        std::map<int, Client*>::const_iterator next = it;
+        if (++next != _clients.end()) 
+            names += " ";
+    }
+    return names;
 }

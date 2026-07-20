@@ -1,4 +1,6 @@
-#pragma once
+// #pragma once
+#ifndef NUMERIC_REPLIES_HPP
+#define NUMERIC_REPLIES_HPP
 #include  <string>
 
 # define ERR_NEEDMOREPARAMS       ("461 * :Not enough parameters\r\n")
@@ -29,3 +31,4 @@
 
 # define UNKNOWNCOMMAND_LEN             (sizeof(ERR_UNKNOWNCOMMAND)- 1)
 
+#endif

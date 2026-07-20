@@ -1,11 +1,17 @@
-#ifndef CHANNEL_H
-#define CHANNEL_H
+#ifndef CHANNEL_HPP
+#define CHANNEL_HPP
+
+
 
 #include <string>
 #include <vector>
 #include <map>
 #include "server.hpp"
+#include "client.hpp"
 
+class Server; 
+
+class Client;
 
 class Channel
 {
@@ -58,6 +64,9 @@ class Channel
 		bool isInvited(const std::string& nickname) const;
 		void removeInvite(const std::string& nickname);
 		
+		std::map<int, Client*>& getClients() { return _clients; }
+		bool isInviteOnly() const { return _invite_only; }
+		std::string getNamesList() const;
 };
 
 #endif
